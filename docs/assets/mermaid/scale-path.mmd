@@ -1,0 +1,15 @@
+flowchart LR
+    subgraph Now["Stage 1: MacBook Pro M2"]
+        m2["16 GB Unified Memory\nAll services local\nSingle-user"]
+    end
+
+    subgraph Next["Stage 2: DGX Spark"]
+        dgx["128 GB Unified Memory\n72B+ models (no quantization)\nMulti-user, shared instance"]
+    end
+
+    subgraph Cloud["Stage 3: Railway"]
+        rail["Containerized services\nManaged PostgreSQL\nHorizontal scaling"]
+    end
+
+    m2 -->|"Same ports, same CLI\nSwap model config"| dgx
+    dgx -->|"Same ports, same CLI\nAdd container orchestration"| rail

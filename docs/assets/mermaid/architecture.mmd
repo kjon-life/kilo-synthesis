@@ -1,0 +1,32 @@
+graph TB
+    subgraph CLI["kilo CLI · Python 3.12 · Typer + Rich"]
+        cmd["kilo start / ingest / query / ask"]
+    end
+
+    subgraph Storage["Persistent Storage · External SSDs"]
+        pg["PostgreSQL 18 :5432\npgvector 0.8.1 · HNSW\n/Volumes/postgres_hot/pgdata/"]
+        redis["Redis 7 :6379\nCache + Session State\n/Volumes/redis_hot/data/"]
+    end
+
+    subgraph Inference["Local Inference · llama.cpp · Metal"]
+        llm["LLM Server :8080\nQwen3-4B-Q4_K_M\n2.5 GB VRAM"]
+        embed["Embedding Server :8081\nnomic-embed-text-v1.5\n0.5 GB VRAM"]
+        proxy["LLM Proxy :8082\n(optional)\nModel name rewriting"]
+    end
+
+    subgraph Knowledge["Knowledge Layer"]
+        cognee["Cognee\nTriple Extraction"]
+        onto["Typed Ontology\nNodes · Edges · Provenance"]
+    end
+
+    cmd -->|"ingest / query / ask"| cognee
+    cmd -->|"start / status"| pg
+    cmd -->|"start / status"| redis
+    cognee -->|"extract triples"| llm
+    cognee -->|"generate embeddings"| embed
+    cognee -->|"store graph"| pg
+    cognee -->|"promote triples"| onto
+    onto -->|"persist typed nodes + edges"| pg
+    embed -->|"store vectors"| pg
+    proxy -.->|"rewrite model names"| llm
+    redis -.->|"cached responses"| cmd

@@ -1,0 +1,23 @@
+flowchart LR
+    doc["Raw Document\n(PDF, MD, text)"] --> chunk["Cognee\nChunking"]
+    chunk --> extract["Triple Extraction\nvia LLM :8080"]
+    extract --> generic["Generic Triples\n(subject, predicate, object)"]
+
+    generic --> promote["Promotion Pipeline"]
+
+    subgraph Promotion["Triple Promotion"]
+        promote --> typecheck["Type Resolution\nMatch to ontology classes"]
+        typecheck --> validate["Validation\nConstraint checking"]
+        validate --> provenance["Provenance Stamp\nsource + timestamp + confidence"]
+    end
+
+    provenance --> typed["Typed Ontology\nNodes + Edges"]
+
+    typed --> pg_store["PostgreSQL\nGraph Tables"]
+    typed --> vectorize["Embedding :8081\nnomic-embed-text-v1.5"]
+    vectorize --> pg_vec["PostgreSQL\npgvector HNSW Index"]
+
+    pg_store --> query["kilo query\nGraph Traversal"]
+    pg_vec --> search["kilo ask\nSemantic Search + RAG"]
+    query --> answer["Synthesized Answer"]
+    search --> answer

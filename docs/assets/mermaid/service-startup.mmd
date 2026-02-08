@@ -1,0 +1,31 @@
+flowchart TD
+    start([kilo start]) --> pg_check{PostgreSQL\nrunning?}
+
+    pg_check -->|No| pg_start["pg_ctl start\nPGDATA=/Volumes/postgres_hot/pgdata/"]
+    pg_check -->|Yes| pg_ready[":5432 ready"]
+    pg_start --> pg_poll["Poll pg_isready\nmax 30 attempts"]
+    pg_poll --> pg_ready
+
+    pg_ready --> redis_check{Redis\nrunning?}
+
+    redis_check -->|No| redis_start["redis-server --daemonize yes\ndir /Volumes/redis_hot/data/"]
+    redis_check -->|Yes| redis_ready[":6379 ready"]
+    redis_start --> redis_ready
+
+    redis_ready --> llm_check{LLM Server\nrunning?}
+
+    llm_check -->|No| llm_start["llama-server subprocess\nQwen3-4B-Q4_K_M\n--port 8080"]
+    llm_check -->|Yes| llm_ready[":8080 ready"]
+    llm_start --> llm_monitor["Non-blocking log monitor\nselect() on stdout/stderr"]
+    llm_monitor --> llm_health["Poll /health\nidle timeout 60s"]
+    llm_health --> llm_ready
+
+    llm_ready --> embed_check{Embedding Server\nrunning?}
+
+    embed_check -->|No| embed_start["llama-server subprocess\nnomic-embed-text-v1.5\n--port 8081 --embedding"]
+    embed_check -->|Yes| embed_ready[":8081 ready"]
+    embed_start --> embed_health["Poll /health\nidle timeout 60s"]
+    embed_health --> embed_ready
+
+    embed_ready --> verify["Health Verification\nAll services green"]
+    verify --> ready([System Ready])

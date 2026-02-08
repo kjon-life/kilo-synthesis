@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+title: kilo-synthesis
+message: >-
+  If you use this software, please cite it using the
+  metadata from this file.
+type: software
+authors:
+  - given-names: k
+    family-names: jon
+    email: 76539355+kjon-life@users.noreply.github.com
+    affiliation: Builder
+    orcid: 'https://orcid.org/0009-0008-2892-3049'  # Optional - remove if you don't have one
+identifiers:
+  - type: url
+    value: 'https://github.com/kjon-life/kilo-synthesis'
+repository-code: 'https://github.com/kjon-life/kilo-synthesis'
+url: 'https://github.com/kjon-life/kilo-synthesis'
+abstract: >-
+  A local-first knowledge graph that treats personal knowledge the way
+  an auditor treats a ledger. Bi-temporal modeling, typed ontology,
+  provenance tracking with confidence scoring, and hardware-tuned
+  vector search -- all running on a laptop with no cloud dependency.
+keywords:
+  - knowledge graph
+  - bi-temporal modeling
+  - typed ontology
+  - provenance tracking
+  - personal knowledge management
+  - local-first
+  - pgvector
+license: LicenseRef-AllRightsReserved
+version: 0.1.0
+date-released: '2026-02-08'
